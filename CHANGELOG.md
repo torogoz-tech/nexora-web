@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- Populate task assignee filters from complete task-pool options so eligible developers remain selectable even when absent from current task results.
+- Added a “Sin finalizar” lifecycle filter that excludes completed work while preserving API totals and pagination.
+
 ## 0.4.0
 
 - Handle the styled OIDC callback error page in the login popup and show a clear recovery message.
