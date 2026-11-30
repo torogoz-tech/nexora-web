@@ -21,6 +21,7 @@ import {
 import { useApiData } from '../hooks/useApiData'
 import { useWorkNavigation } from '../hooks/useWorkNavigation'
 import { parseVisibleTaskPage } from '../utils/parseVisibleTaskPage'
+import { parseTaskPoolOptions } from '../utils/parseTaskPoolOptions'
 import { getTaskTypeIcon } from '../utils/getTaskTypeIcon'
 import IconButton from '../components/IconButton'
 import Dropdown from '../components/Dropdown'
@@ -46,16 +47,18 @@ export default function TasksPage() {
     ...(search ? { search } : {}),
     ...(after ? { after } : {}),
     ...(params.get('lifecycle') ? { lifecycle: params.get('lifecycle')! } : {}),
+    ...(params.get('exclude_completed') === 'true' ? { exclude_completed: 'true' } : {}),
   })
   const data = useApiData(`/api/v1/tasks?${query}`, parseVisibleTaskPage)
-  const allPeople=useApiData('/api/v1/tasks?limit=1',parseVisibleTaskPage)
-  const people=allPeople.data?.participants?.map(p=>({value:p.actor_id,label:p.name}))??[]
+  const optionsQuery = new URLSearchParams({ ...(projectId && projectId !== 'none' ? { project_id: projectId } : {}) })
+  const taskOptions = useApiData(`/api/v1/tasks/options${optionsQuery.size ? `?${optionsQuery}` : ''}`, parseTaskPoolOptions)
+  const people=taskOptions.data?.assignees.map(person=>({value:person.actor_id,label:person.name}))??[]
   const filter=(key:string,value:string)=>{const next=new URLSearchParams(params);next.delete('after');if(value || key==='project')next.set(key,value);else next.delete(key);setParams(next)}
   const selectedType = types.items.find((type) => type.code === code)
   const refresh = () => {
     data.reload()
     types.reload()
-    allPeople.reload()
+    taskOptions.reload()
   }
   return (
     <section
@@ -80,7 +83,7 @@ export default function TasksPage() {
           <Dropdown className="w-48" label={t('Filtrar por proyecto')} value={projectId} onChange={value=>filter('project',value)} options={[{value:'',label:t('Todos los proyectos')},{value:'none',label:t('Sin proyecto')},...projects.projects.map(p=>({value:p.id,label:p.name}))]}/>
           {projects.hasMore&&<button type="button" className="btn btn-sm btn-ghost" disabled={projects.loadingMore} onClick={()=>void projects.loadMore()}>{t('Más proyectos')}</button>}
           <Dropdown className="w-44" label={t('Filtrar por responsable')} value={params.get('assignee')??''} onChange={value=>filter('assignee',value)} options={[{value:'',label:t('Todos los responsables')},{value:'none',label:t('Sin responsable')},...people]}/>
-          <Dropdown className="w-36 shrink-0" label={t('Ciclo de vida')} value={params.get('lifecycle') ?? ''} onChange={value => { const next = new URLSearchParams(params); next.delete('after'); if (value) next.set('lifecycle', value); else next.delete('lifecycle'); setParams(next) }} options={[{value:'',label:t('Todas las tareas')},{value:'pending',label:t('Pendientes')},{value:'active',label:t('En ejecución')},{value:'paused',label:t('En pausa')},{value:'completed',label:t('Completadas')}]}/>
+          <Dropdown className="w-40 shrink-0" label={t('Ciclo de vida')} value={params.get('exclude_completed') === 'true' ? 'unfinished' : params.get('lifecycle') ?? ''} onChange={value => { const next = new URLSearchParams(params); next.delete('after'); next.delete('lifecycle'); next.delete('exclude_completed'); if (value === 'unfinished') next.set('exclude_completed', 'true'); else if (value) next.set('lifecycle', value); setParams(next) }} options={[{value:'',label:t('Todas las tareas')},{value:'unfinished',label:t('Sin finalizar')},{value:'pending',label:t('Pendientes')},{value:'active',label:t('En ejecución')},{value:'paused',label:t('En pausa')},{value:'completed',label:t('Completadas')}]}/>
 
           <AlphabeticSortButton descending={params.get('order')==='desc'} onChange={value=>filter('order',value?'desc':'asc')}/>
           {permissions?.role && <IconButton type="button" label={t('Crear tarea')} variant="primary" onClick={() => navigate(`/tasks/new?${new URLSearchParams({ ...(code ? { type:code } : {}), ...(projectId && projectId !== 'none' ? {project:projectId} : {}), returnTo:location.pathname + location.search })}`)}><Plus size={16}/></IconButton>}
