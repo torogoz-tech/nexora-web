@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+- Match the new request form's centered content width to task creation while keeping request listings full width.
+
 ## 0.5.0
 
 - Populate task assignee filters from complete task-pool options so eligible developers remain selectable even when absent from current task results.
