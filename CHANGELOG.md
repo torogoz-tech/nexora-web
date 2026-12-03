@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3
+
+- Add an archive filter and archive/restore actions for service requests.
+- Place product, request type and criticality on one row in the request form at desktop widths and align its actions with the standard compact buttons.
+
 ## 0.5.2
 
 - Center the service request detail in the same content container as task details.
