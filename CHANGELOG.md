@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+- Center the service request detail in the same content container as task details.
+
 ## 0.5.1
 
 - Match the new request form's centered content width to task creation while keeping request listings full width.
