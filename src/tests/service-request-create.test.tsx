@@ -17,7 +17,7 @@ describe('service request creation', () => {
   it('groups the request fields like the task form and keeps the primary action accessible', () => {
     const { container } = render(<MemoryRouter><ServiceRequestCreatePage /></MemoryRouter>)
     const html = container.innerHTML
-    expect(html).toContain('sm:grid-cols-2')
+    expect(html).toContain('md:grid-cols-3')
     expect(html).toContain('aria-label="Descripción"')
     expect(html).toContain('Crear solicitud')
     expect(html).toContain('Adjuntar archivos')
