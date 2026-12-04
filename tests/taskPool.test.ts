@@ -36,7 +36,7 @@ describe('task pool lifecycle', () => {
     const roles: MemberRole[] = ['developer', 'technical_lead', 'pmo', 'manager', 'super_admin']
     for (const role of roles) {
       expect(canOpenWorkspacePath('/tasks', { actor_id: 'me', role, grants: [] })).toBe(true)
-      expect(taskPoolActions(pending, 'me', role)).toMatchObject({ reserve: true, take: true })
+      expect(taskPoolActions(pending, 'me', role)).toMatchObject({ reserve: true, take: role === 'developer' || role === 'technical_lead' })
     }
     expect(taskPoolActions({ ...pending, assignee_id: 'other' }, 'me', 'developer')).toMatchObject({ reserve: false, take: false })
     expect(taskPoolActions({ ...pending, assignee_id: 'me' }, 'me', 'developer')).toMatchObject({ reserve: false, take: true })

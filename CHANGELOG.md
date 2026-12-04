@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4
+
+- Show task pickup only to developers and technical leads.
+- Allow work-log actions only to execution roles with task write access, and hide them for completed, archived, or terminal-workflow tasks.
+
 ## 0.5.3
 
 - Add an archive filter and archive/restore actions for service requests.

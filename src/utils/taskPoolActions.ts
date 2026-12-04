@@ -7,10 +7,11 @@ export function taskPoolActions(task: DeveloperBoardTask & { created_by?: string
   const coordinator = role === 'technical_lead' || role === 'pmo' || role === 'manager' || role === 'super_admin'
   const manager = role === 'manager' || role === 'super_admin'
   const executionRole = role === 'developer' || coordinator
+  const takingRole = role === 'developer' || role === 'technical_lead'
   const human = !!role && !!actorId
   return {
     reserve: pending && human && !task.assignee_id && (task.project_id === null || scoped('tasks:write')),
-    take: (pending || task.lifecycle==='active'&&!task.assignee_id) && human && executionRole && (!task.assignee_id || task.assignee_id === actorId) && (task.project_id === null || scoped('tasks:transition')),
+    take: (pending || task.lifecycle==='active'&&!task.assignee_id) && human && takingRole && (!task.assignee_id || task.assignee_id === actorId) && (task.project_id === null || scoped('tasks:transition')),
     assign: human && (task.project_id === null ? task.assignee_id === actorId || task.created_by === actorId || coordinator : scoped('tasks:write')),
     pause: task.lifecycle === 'active' && human && (task.assignee_id === actorId || manager) && executionRole && (task.project_id === null || scoped('tasks:transition')),
     resume: task.lifecycle === 'paused' && human && task.assignee_id === actorId && executionRole && (task.project_id === null || scoped('tasks:transition')),
