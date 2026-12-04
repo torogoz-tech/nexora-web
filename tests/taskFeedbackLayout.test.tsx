@@ -21,5 +21,5 @@ it('allows the assigned technical lead to take a task and never takes another re
  const task={id:'t',title:'Task',project_id:null,project_name:null,lifecycle:'pending' as const,assignee_id:'diego',workflow_version_id:null,state_id:null,priority:'medium' as const,blocked:false,revision:1}
  expect(taskPoolActions(task,'diego','technical_lead').take).toBe(true)
  expect(taskPoolActions(task,'another','technical_lead').take).toBe(false)
- expect(taskPoolActions(task,'diego','manager').take).toBe(true)
+ expect(taskPoolActions(task,'diego','manager').take).toBe(false)
 })
